@@ -28,7 +28,6 @@ for filename, plotdir, mass, depth in runs:
 
     T_s1 = raw['Temperature_Ch_BP1_C']
     T_s2 = raw['Voltage_Ch_BB_V']
-
     T_a1 = raw['Temperature_Ch_BP3_C']
     T_a2 = raw['Temperature_Ch_BP4_C']
 
@@ -62,3 +61,38 @@ for filename, plotdir, mass, depth in runs:
         fig.tight_layout()
         fig.savefig(f'{plotdir}/{signal_name}.png', dpi=300)
         plt.close(fig)
+print(T_s1[1:10])
+
+def Rnet():
+    def longwave(T_glass,T_a1):
+        #down
+        R= 8 #Radius of lamp face, cm (8 is a dummy value)
+        r= 62.1 #distance from lamp to sand, real measured value 
+        eps= 0.84 #esitmated value, Rubin, M. (1985)
+        stefan_boltzman = 5.670374419 *(10**-12) #W/ cm^2*K^4
+        down_LW = eps*stefan_boltzman*(T_glass**4 - T_a1**4)
+
+        #up
+        #stefan_boltzman*
+        
+
+
+
+
+def bowen_ratio(T_a1,T_a2,RH_1,RH_2):
+    psychometric_const=0.066
+    delta_T=T_a1-T_a2
+    delta_e=RH_1-RH_2
+    bowen=psychometric_const*delta_T/delta_e
+    return bowen
+
+#def sensible_latent_flux(bowen):
+
+
+
+#def surface_budget(up_sw,down_sw,lamp_V,H,LE,Gflux)
+
+
+
+
+
