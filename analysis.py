@@ -10,21 +10,55 @@ h_light = 621E-3 # m, height of lamps above sample
 
 fluxplate_depth = 1.5E-2 # m, depth of flux plate
 
-# importing runs
-soil1 = np.genfromtxt('FILENAME', delimiter = ',', skip_header = 4, names = True, dtype = None, encoding = 'utf-8')
+runs = [
+    ('data/soil1.csv', 'plots/soil1', m_soil, 1.5E-2),
+    #('data/sand1.csv', 'plots/sand1', m_sand, 1.25E-2)
+]
 
-Times = raw['Time_s']
+for filename, plotdir, mass, depth in runs:
+    raw = np.genfromtxt(
+        filename,
+        delimiter=',',
+        names=True,
+        dtype=None,
+        encoding='utf-8',
+    )
 
-T_s1 = raw['Temp_Probe_Surface']
-T_s2 = raw['Plate_temperature']
+    Times = raw['Time_s']
 
-T_a1 = raw['Air_temperature_top']
-T_a2 = raw['Air_temperature_bottom']
+    T_s1 = raw['Temperature_Ch_BP1_C']
+    T_s2 = raw['Voltage_Ch_BB_V']
 
-RH_1 = raw['RH_top']
-RH_2 = raw['RH_bottom']
+    T_a1 = raw['Temperature_Ch_BP3_C']
+    T_a2 = raw['Temperature_Ch_BP4_C']
 
-Flux = raw['Heat_flux']
+    RH_1 = raw['Relative_Humidity_Ch_BP3_']
+    RH_2 = raw['Relative_Humidity_Ch_BP4_']
 
-In_SW = raw['Downwelling_SW']
-Out_SW = raw['Upwelling_SW']
+    Flux = raw['Voltage_Ch_BA_V']
+
+    In_SW = raw['Voltage_Ch_BD_V']
+    Out_SW = raw['Voltage_Ch_BC_V']
+
+    signals = {
+        'T_s1': T_s1,
+        'T_s2': T_s2,
+        'T_a1': T_a1,
+        'T_a2': T_a2,
+        'RH_1': RH_1,
+        'RH_2': RH_2,
+        'Flux': Flux,
+        'In_SW': In_SW,
+        'Out_SW': Out_SW,
+    }
+
+    for signal_name, values in signals.items():
+        valid = np.isfinite(Times) & np.isfinite(values)
+        fig, ax = plt.subplots()
+        ax.plot(Times[valid], values[valid], marker='.', markersize=2)
+        ax.set_xlabel('Time (s)')
+        ax.set_ylabel(signal_name)
+        ax.set_title(f'{signal_name} vs. time')
+        fig.tight_layout()
+        fig.savefig(f'{plotdir}/{signal_name}.png', dpi=300)
+        plt.close(fig)
