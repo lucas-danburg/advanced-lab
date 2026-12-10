@@ -61,9 +61,9 @@ for filename, plotdir, mass, depth in runs:
         fig.tight_layout()
         fig.savefig(f'{plotdir}/{signal_name}.png', dpi=300)
         plt.close(fig)
-print(T_s1[1:10])
 
-def Rnet():
+
+def Rnet(T_glass,T_a1,In_SW,Out_SW):
     def longwave(T_glass,T_a1):
         #down
         R= 8 #Radius of lamp face, cm (8 is a dummy value)
@@ -73,9 +73,28 @@ def Rnet():
         down_LW = eps*stefan_boltzman*(T_glass**4 - T_a1**4)
 
         #up
-        #stefan_boltzman*
         
+        eps = 0.865 #SAND VALUE: Mira, M., Valor, E., Boluda, R., Caselles, V., & Coll, C. (2007)
+        up_LW=eps*stefan_boltzman*(T_s1**4) + (1-eps)*down_LW
+        return down_LW, up_LW
+    down_LW, up_LW = longwave(T_glass,T_a1)
+    net_radiation= (down_LW  - up_LW) + (In_SW - Out_SW) # sign convention is positive going into the sand
+    return net_radiation
 
+    
+    
+
+def ground_flux():
+    delta_z=[2.5,1.5,1]#Lucas can you update the last value with the value for run 3, I dont have it
+    T_avg= (T_s1 + T_s2) /2
+    dTdt=np.full(len(T_avg)-1,np.nan)
+    for idx,t in enumerate(Times):
+        dT=T_avg[idx+1]-T_avg[idx]
+        dt=Times[idx+1] - t
+        dTdt[idx]=dT/dt
+
+
+        
 
 
 
