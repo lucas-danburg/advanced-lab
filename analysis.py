@@ -98,11 +98,6 @@ def ground_flux(m,T_s1,T_s2,Times,Flux):
     G = Cv*delta_z*dTdt + Flux
     return G
 
-
-        
-
-
-
 def bowen_ratio(T_a1,T_a2,RH_1,RH_2):
     psychometric_const=0.066
     delta_T=T_a1-T_a2
@@ -110,13 +105,26 @@ def bowen_ratio(T_a1,T_a2,RH_1,RH_2):
     bowen=psychometric_const*delta_T/delta_e
     return bowen
 
-#def sensible_latent_flux(bowen):
+def sensible_latent_flux(bowen,net_radiation,G):
+
+    H=bowen*(net_radiation - G) / (1 + bowen)
+    LE=H/bowen
+    return LE, H
+
+def surface_budget(Rnet,H,LE,G):
+    residual = Rnet - H - LE - G
+    error=residual/(Rnet - G) #Relative Energy Balance Closure Error
+    return residual, error
 
 
 
-#def surface_budget(up_sw,down_sw,lamp_V,H,LE,Gflux)
 
 
 
 
+net_radiation = Rnet(T_glass,T_a1,In_SW,Out_SW)
 
+G=ground_flux(m,T_s1,T_s2,Times,Flux)
+bowen=bowen_ratio(T_a1,T_a2,RH_1,RH_2)
+H,LE =sensible_latent_flux(bowen,net_radiation,G)
+residual, error =surface_budget(Rnet,H,LE,G)
