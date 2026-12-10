@@ -66,10 +66,10 @@ for filename, plotdir, mass, depth in runs:
 def Rnet(T_glass,T_a1,In_SW,Out_SW):
     def longwave(T_glass,T_a1):
         #down
-        R= 8 #Radius of lamp face, cm (8 is a dummy value)
-        r= 62.1 #distance from lamp to sand, real measured value 
+        R= 0.08 #Radius of lamp face, m (8 is a dummy value)
+        r= 0.621 #distance from lamp to sand, real measured value 
         eps= 0.84 #esitmated value, Rubin, M. (1985)
-        stefan_boltzman = 5.670374419 *(10**-12) #W/ cm^2*K^4
+        stefan_boltzman = 5.670374419E-8 #W/ m^2*K^4
         down_LW = eps*stefan_boltzman*(T_glass**4 - T_a1**4)
 
         #up
@@ -84,7 +84,7 @@ def Rnet(T_glass,T_a1,In_SW,Out_SW):
     
     
 
-def ground_flux():
+def ground_flux(m,T_s1,T_s2,Times,Flux):
     delta_z=[2.5,1.5,1]#Lucas can you update the last value with the value for run 3, I dont have it
     T_avg= (T_s1 + T_s2) /2
     dTdt=np.full(len(T_avg)-1,np.nan)
@@ -92,6 +92,11 @@ def ground_flux():
         dT=T_avg[idx+1]-T_avg[idx]
         dt=Times[idx+1] - t
         dTdt[idx]=dT/dt
+    rho= m*(2*0.000946353) #kg/ m^3
+    Cs_sand= 800 #J/kg*C approximation
+    Cv= rho*Cs_sand
+    G = Cv*delta_z*dTdt + Flux
+    return G
 
 
         
