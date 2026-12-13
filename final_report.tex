@@ -19,15 +19,13 @@
 \subsectionfont{\normalsize \bfseries}
 
 \newcommand{\lucas}[1]{\textcolor{magenta}{\textit{Lucas: #1}}}
-%\newcommand{\lucas}[1]{}
 
-% Units are typeset in upright type with a thin space in front: $2.90\unit{V}$
-\newcommand{\unit}[1]{\ \mathrm{#1}}
+\newcommand{\unit}[1]{\ensuremath{\ \mathrm{#1}}}
+\newcommand{\wm}{\unit{W\,m^{-2}}}
 
-\title{\textbf{Final Lab title}}
+\title{\textbf{Estimating Sensible and Latent Heat Fluxes over a Heat-Lamp-Heated Soil and Sand Surfaces with the Bowen Ratio Method}}
 \author[1]{Ethan Chow}
 \author[1]{Lucas Danburg}
-\author[1]{Ethan Chow}
 \affil[1]{Fairfield University}
 \date{PHYS 3385L \\ December 11, 2026}
 \begin{document}
@@ -36,30 +34,784 @@
 \maketitle
 
 \begin{abstract}
-   stuff
+We used the Bowen ratio method to split the available energy 
+at a heated soil surface into sensible heat $H$ (warming of the air)
+ and latent heat $LE$ (evaporation). A 150~W heat lamp, 0.621~m 
+ above a tray of soil, heated the surface for about 21 minutes
+while two air temperature and humidity sensors, 280~mm apart, 
+recorded the vertical gradients, two pyranometers and a longwave
+model gave the net radiation, and a heat-diffusion model gave 
+the ground heat flux. Averaged over the 2--20 min lamp-on window,
+the net radiation was $1284 \pm 39\wm$, the ground heat flux was
+$29 \pm 6\wm$, and the Bowen ratio partition gave $H = 1290 \pm 
+450\wm$ and $LE = -40 \pm 450\wm$ (all uncertainties are one 
+standard deviation). The latent heat flux is consistent with
+the value of zero expected for dry soil ($t = 0.09$), but 
+the same uncertainty means we cannot show that it is small. 
+Propagating uncertainties showed that the one-percent 
+resolution of the humidity sensors accounts for about 
+90--99\,\% of the variance in $LE$, because the 
+vapor-pressure difference between the two sensors 
+($0.002$~kPa on average) is far smaller than the resolution.
+We apply a data-rejection test which 
+showed that all 19 samples that produced the large flux 
+spikes were in its rejection region, which justifies removing
+them \cite{ohmura1982}. We conclude that with this instrumentation the Bowen 
+ratio method reliably states that dry soil sends nearly all
+of its available energy into sensible heat, but it cannot
+resolve a small latent heat flux.
+We repeated the analysis for a second run over dry sand, which was heated for about
+33 minutes. Over its 2--33 min lamp-on window the net radiation was $1325 \pm 40\wm$, and
+the partition gave $H = 1080 \pm 350\wm$ and $LE = 180 \pm 350\wm$, so $LE$ was again
+not clearly different from zero ($t = 0.5$).
 \end{abstract}
 
 \section{Background}
 
-\section{Methods}
+\subsection*{Purpose}
+When sunlight or a lamp heats the ground, the absorbed energy leaves the surface in three
+ways. It can warm the air (sensible heat, $H$), evaporate water (latent heat, $LE$), or
+conduct into the ground (ground heat flux, $G$).
+How a surface splits its energy among these paths controls near-surface air temperature
+and humidity, so measuring $H$ and $LE$ is a basic task in
+micrometeorology~\cite{arya_ch2}. In this experiment we heated a tray of soil with a heat
+lamp and estimated $H$ and $LE$ from measurements of temperature and humidity at two
+heights above it. We did this for dry soil and then for dry sand, to see whether the
+two materials split the energy differently.
+
+\subsection*{The surface energy budget}
+Conservation of energy is at the surface is~\cite{arya_ch2}
+\begin{equation}
+R_{net} = H + LE + G, \label{eq:budget}
+\end{equation}
+where $R_{net}$ is the net radiation absorbed by the surface, $H$ and $LE$ are the
+sensible and latent heat fluxes carried away from the surface by the air, and $G$ is the
+heat flux into the ground. All terms have units of $\wm$.
+Here $R_{net}$ is counted positive when it is directed toward the surface and $H$, $LE$
+and $G$ are counted positive when energy is flowing away from the surface, into the air or
+the soil. Due to extremely coarse resolution of a ground flux plate, as well as the requirement
+of available energy in the Bowen ratio method, we are unable to calculate the closure of
+the surface energy budget, however we are able to calcuate the partition of radiation into sensible
+and latent heat fluxes. 
+
+\subsection*{The Bowen ratio}
+The ratio of the sensible to the latent heat flux is called the Bowen ratio,
+\begin{equation}
+\beta = \frac{H}{LE}, \label{eq:beta_def}
+\end{equation}
+and the energy budget can then be solved for each flux in terms of the available energy $A
+= R_{net} - G$ \cite{arya_ch2}:
+\begin{equation}
+LE = \frac{R_{net} - G}{1 + \beta}, \qquad H = \beta\, LE = \frac{\beta}{1+\beta}\,(R_{net} - G). \label{eq:LE_H}
+\end{equation}
+The Bowen ratio is useful because it can be found from gradients rather than from fluxes.
+If each flux is written as an eddy diffusivity times the gradient of its quantity, then these equations become
+\begin{equation}
+ H = -\rho c_p K_H\ \partial T/\partial z, \qquad LE = -(\rho c_p/\gamma)\, K_V\, \partial
+e/\partial z,
+\end{equation}
+where $\rho$ is the air density (kg\,m$^{-3}$), $c_p$ the specific heat of
+air (J\,kg$^{-1}$\,K$^{-1}$), $K_H$ and $K_V$ the eddy diffusivities for heat and for
+water vapor (m$^2$\,s$^{-1}$), $T$ the air temperature (K), $e$ the water vapor pressure
+(kPa), $z$ the height (m), and $\gamma = c_p P /(0.622\, L_v)$ the psychrometric constant
+(kPa\,K$^{-1}$, with $P$ the air pressure and $L_v$ the latent heat of vaporization).
+Taking the ratio and replacing the gradients by differences between two heights gives the
+form used by Ohmura~\cite{ohmura1982},
+\begin{equation}
+\beta = \frac{K_H}{K_V}\;\gamma\,\frac{\Delta T}{\Delta e}, \label{eq:beta_grad}
+\end{equation}
+where $\Delta T$ and $\Delta e$ are the differences in air temperature (K) and vapor
+pressure (kPa) between the two heights. This method is advantageous because the
+absolute values of the diffusivities are not needed~\cite{ohmura1982}.
+It also depends on the assumption that $K_H = K_V$, so that $K_H/K_V = 1$ in
+Eq.~(\ref{eq:beta_grad}) and that the energy balance (Eq.~\ref{eq:budget}) is
+complete~\cite{irmak2014}. We used $\gamma = 0.066\unit{kPa\,K^{-1}}$ and $K_H/K_V = 1$.
+Vapor pressure was obtained from relative humidity $RH$ (\%) and air temperature $T$
+(\textdegree C) with the Magnus-type formula
+\begin{equation}
+e = \frac{RH}{100}\,(0.6108\unit{kPa})\exp\!\left(\frac{17.27\,T}{T + 237.3}\right). \label{eq:vp}
+\end{equation}
+
+\subsection*{Methodology Limitations}
+Because of the resolution limits of the
+instruments, the Bowen ratio method may result in very inaccurate flux calculations, and Ohmura \cite{ohmura1982}
+and proposed that physically inconsistent samples be rejected.
+Equation~(\ref{eq:LE_H}) diverges when $\beta$ goes to  -1, which happens when $\Delta e +
+\gamma\,\Delta T \approx 0$. At that point even a tiny error in $R_{net}$, $G$,
+$\Delta T$ or $\Delta e$ gives an enormous $LE$ and an equally large $H$ of opposite sign.
+Ohmura's paper has an example with $LE = -9550\wm$ and $H = 9600\wm$ \cite{ohmura1982}.
+He derives a rejection criterion, which says that a sample is rejected if, within the
+resolution limits $E(T)$ and $E(RH)$ (temperature and humidity respectively) of the sensors, the observed
+gradients are consistent with $\beta = -1$.
+In our variables this becomes
+\begin{equation}
+\left|\Delta e + \gamma\,\Delta T\right| \le 2\left[\gamma\,E(T) + E(e)\right], \label{eq:ohmura}
+\end{equation}
+where $E(e)$ is the vapor-pressure resolution corresponding to $E(RH)$.
+The same paper notes that errors in the net radiation and the subsurface flux are
+accumulated in the turbulent fluxes, and that the method is hardest to apply to porous
+layers whose heat storage is hard to estimate~\cite{ohmura1982}.
+These limitations matter for our results, but the method was the only option because we had to remove the ground heat flux plate data.
+
+\subsection*{Net radiation and ground heat flux}
+The net radiation is the sum of shortwave and longwave parts,
+\begin{equation}
+R_{net} = \left(SW_{\downarrow} - SW_{\uparrow}\right) + \left(LW_{\downarrow} - LW_{\uparrow}\right), \label{eq:rnet}
+\end{equation}
+where $SW_\downarrow$ and $SW_\uparrow$ are the incoming and reflected shortwave
+irradiances measured by two pyranometers ($\wm$), and $LW_\downarrow$ and $LW_\uparrow$
+are the downward and upward longwave irradiances ($\wm$), which we calculated.
+The downward longwave term comes from the air plus the glass bulb of the lamp, which fills
+a fraction $F = R^2/(R^2 + r^2)$ of the sky seen by the surface ($R = 0.08$~m is the
+radius of the lamp face and $r = 0.621$~m the lamp height).
+The upward term is the emission from the surface plus a reflected part, so
+\begin{equation}
+LW_\downarrow = \sigma\left[T_a^4 + F\,\varepsilon_l\left(T_l^4 - T_a^4\right)\right], \qquad
+LW_\uparrow = \varepsilon_s\,\sigma\,T_s^4 + (1-\varepsilon_s)\,LW_\downarrow, \label{eq:lw}
+\end{equation}
+where $\sigma = 5.670\times10^{-8}\unit{W\,m^{-2}\,K^{-4}}$ is the Stefan--Boltzmann
+constant, $T_a$, $T_l$ and $T_s$ the absolute temperatures (K) of the air, lamp glass and
+soil surface, and $\varepsilon_l$ and $\varepsilon_s$ the emissivities of the lamp glass
+and the surface.
+
+The soil under the surface stores part of the absorbed energy.
+Following the energy budget of a finite layer~\cite{arya_ch2}, the rate at which heat is
+stored in a layer of constant heat capacity is the layer's volumetric heat capacity times
+its thickness times the rate of warming of its mean temperature.
+We took the layer to extend from the surface to a depth $\Delta z$ (m) and wrote
+\begin{equation}
+G = C_v\, \Delta z\, \frac{d\bar{T}}{dt}, \qquad C_v = \rho_b\, c_s, \label{eq:G}
+\end{equation}
+where $C_v$ is the volumetric heat capacity (J\,m$^{-3}$\,K$^{-1}$), $\bar{T}$ the mean temperature of the layer (K), $\rho_b$ the dry bulk density of the
+soil (kg\,m$^{-3}$) and $c_s$ the specific heat of the soil grains
+(J\,kg$^{-1}$\,K$^{-1}$). Because $\bar{T}$ was not measured, we calculated it from the
+measured surface temperature using the one-dimensional heat equation:
+\begin{equation}
+    \partial T/\partial
+t = \kappa\,\partial^2 T/\partial z^2,
+\end{equation}
+
+ where $\kappa$ is the
+thermal diffusivity of the soil (m$^2$\,s$^{-1}$). The voltage reading from
+the flux plate we used was too coarse a resolution, and when attempting to use it,
+we found that each resolved step was around $25 ^\circ$C, and we unfortunately had to throw out
+all measurements from the flux plate. We therefore are assuming the ground flux at $\Delta z$ to be 0, where with a 
+higher resolution flux plate we would add it to the end of equation \ref{eq:G}. We apply Eqs.~(\ref{eq:LE_H})--(\ref{eq:G}) to a dry soil sample heated by a lamp and
+report the lamp-on averages of $H$ and $LE$ with propagated uncertainties.
+We then test if the data is good enough for the Bowen ratio method, using Ohmura's
+criterion (Eq.~\ref{eq:ohmura}), and identify which measurement limits the result.
+
+
+\section{Methods}\label{sec:methods}
 
 \subsection{Experimental setup}
 
+We used a 1.110~kg sample of dry soil, assumed to contain no water, held in a shallow
+blue plastic tray. The mass was found as the difference of two readings made with PASCO force sensors, $1.70 \pm
+0.02$~kg for tray and soil and $0.59 \pm 0.002$~kg for the empty tray, so $m = 1.110 \pm
+0.020$~kg. For the density calculation we used the volume of $2 \times 946.353$~mL~$=
+1.89\times10^{-3}$~m$^3$ for the soil, to which we assigned an uncertainty of 5\,\% (see
+Table~\ref{tab:inputs}); the dry bulk density is then $\rho_b = 590 \pm
+30\unit{kg\,m^{-3}}$. Figure~\ref{fig:setup} shows the apparatus.
+A 150~W heat lamp with a reflector hung $0.621 \pm 0.005$~m above the soil surface.
+Aluminum foil was draped around the lamp and nearby equipment to shield it from direct
+lamp radiation. Two PASCO weather sensors were used to record relative humidity and temperature. They were clamped on a
+stand 280~mm apart, and we labeled them 1 and 2 for the top and bottom respectively.
+The surface temperature was measured with a temperature probe in contact with the soil
+surface. Shortwave radiation was measured by two Apogee pyranometers mounted back to back
+on a leveled plate above the soil , one facing up toward the
+lamp and one facing down at the soil. The upward-facing sensor is a thermopile pyranometer
+with a calibration factor of $29.54\unit{W\,m^{-2}}$ per mV and a calibration uncertainty
+below 3\,\% \cite{apogee_cert}, and the downward-facing sensor has a nominal output of
+0.2~mV per $\wm$ \cite{apogee_spec}. Voltages were recorded with a PASCO interface and logged on a computer.
+A FluxTeq PHFS-01 heat flux plate \cite{fluxteq_phfs01} was also buried in the soil, but its
+record was discarded due to resolution and none of our results use it.
+
+The second sample was dry sand held in the same tray. Its mass was $m = 2.68 \pm 0.01$~kg following the same method as the soil to measure. With the same volume of $1.89\times10^{-3}$~m$^3$ and the
+same 5\,\% uncertainty, the dry bulk density is $\rho_b = 1420 \pm 70\unit{kg\,m^{-3}}$.
+Everything else was consistent with the soil run in terms of methodology. Figure~\ref{fig:setup} shows the setup with sand in the tray.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.4\textwidth]{figures/setup_overview.jpg}
+\caption{The heat lamp with its reflector hangs above the blue tray of soil; aluminum foil is draped around the lamp and nearby equipment. The two pyranometers are mounted back to back on a leveled plate above the soil surface.}
+\label{fig:setup}
+\end{figure}
+
+
+The resolution of each channel was read from the
+recorded data. Air temperature and surface temperature change in steps of
+0.1\unit{\,^\circ C}, relative humidity in steps of 1\,\%, and the voltage from the
+downward-facing pyranometer in steps of 0.001~V (equivalent to $5.0\wm$).
+The scatter of the upward-facing pyranometer voltage before the lamp was switched on was
+$5.3\times10^{-5}$~V (equivalent to $1.6\wm$).
+We used these resolutions as one standard deviation uncertainties for the corresponding
+readings. For the upward-facing pyranometer we also use the 3\,\% calibration uncertainty
+from its certificate \cite{apogee_cert}, which is as a separate error
+does not change the time series.
+Air temperatures were recorded every 0.5~s, the surface temperature every 1~s, and all
+series were interpolated onto a common 1~s time grid for analysis.
+
 \subsection{Procedure}
 
-\section{Results}
+We began with the lamp off for $1.7$~min, which gave a baseline.
+In this period sensor 1 read $0.37\unit{\,^\circ C}$ higher than sensor 2 and its relative
+humidity read $0.53\,\%$ RH different from that of sensor 2.
+We did not subtract these offsets from the data and instead added them to
+the uncertainty of sensor 2, as $\pm 0.37\unit{\,^\circ C}$ in temperature and $\pm 0.53\,\%$ RH in
+relative humidity. The lamp was switched on at $1.74$~min and off at $23.2$~min as determined by the incoming SW radiation (see figure \ref{fig:rad}), so it was on for about
+21.5~min, and logging continued until 40~min to record the cool-down.
+The same lamp height, the same sample and the same sensor positions were used throughout.
+
+
+The glass temperature of the lamp bulb $T_l$ was not recorded during the soil run.
+It was recorded in a separate 33~min lamp-on/lamp-off recording in which the bulb reached
+a peak of $108.6\unit{\,^\circ C}$ after 710~s. We did not have enough time to record the entire warming up period, so 
+we stretched the warm-up part of that record to 20~min to align it with the soil run and
+assigned an uncertainty of $2\unit{\,^\circ C}$ (Fig.~\ref{fig:bulb}). We recorded it using a temperature probe.
+
+\subsubsection*{Calculating the fluxes}
+All calculations were done in Python (NumPy, Matplotlib and the uncertainties
+package). For each 1~s time step we first computed the vapor pressure at each sensor from
+Eq.~(\ref{eq:vp}), then $\Delta T = T_1 - T_2$, $\Delta e = e_1 - e_2$ and $\beta$ from
+Eq.~(\ref{eq:beta_grad}) with $\gamma = 0.066$~kPa\,K$^{-1}$ and $K_H/K_V = 1$.
+The same sensor is subtracted in $\Delta T$ and $\Delta e$, so $\beta$ does not depend on
+which sensor is labeled 1.
+Next we found the net radiation from Eqs.~(\ref{eq:rnet}) and (\ref{eq:lw}), with
+$\varepsilon_l = 0.84$ and $\varepsilon_s = 0.865$. These emissivities were assumed, with
+an uncertainty of $\pm0.05$ and $\pm0.03$ respectively.
+We then found the ground heat flux from Eq.~(\ref{eq:G}).
+The layer depth was $d = 15 \pm 2$~mm and the specific heat of the dry soil grains was
+taken as $c_s = 800 \pm 100\unit{J\,kg^{-1}\,K^{-1}}$ (an assumed value for dry mineral
+material, in line with measured values for quartz sand~\cite{dixon2023}), so that $C_v = (4.7 \pm 0.6)\times10^{5}\unit{J\,m^{-3}\,K^{-1}}$.
+The layer mean temperature $\bar{T}$ came from an explicit finite-difference solution of
+the heat equation on a 1.5~mm grid down to 75~mm, with the measured surface temperature as
+the top boundary condition, no heat flow through the bottom, and an assumed thermal
+diffusivity of $\kappa = 2.2\times10^{-7}\unit{m^2\,s^{-1}}$ treated as exact.
+Last, $LE$ and $H$ followed from Eq.~(\ref{eq:LE_H}).
+The heat flux plate was discarded because its voltage did not respond to the lamp and
+stayed at $-2$~mV throughout the run (Fig.~\ref{fig:plate}). There was noise from the flux plate but the resolution 
+resulted in random jumps of $25^\circ$C so we instead modeled G with the heat equation as discussed earlier so we could still do the calculations.
+
+The sand run followed the same procedure as the soil run.
+Logging began with the lamp off and the lamp was switched on at $1.08$~min and off at
+$34.08$~min (again found from the step in the upward-facing pyranometer voltage), so it was
+on for about 33~min, and logging continued until about 52~min.
+In the baseline period sensor 1 read $0.33\unit{\,^\circ C}$ higher than sensor 2 and its
+relative humidity read $0.47\,\%$~RH higher, and as before we added these offsets to the uncertainty of sensor 2.
+Every step of the calculation was the same as for soil, with four changes.
+The sand mass was $2.68 \pm 0.01$~kg, the layer depth was $d = 12.5 \pm 2$~mm, and the
+assumed thermal diffusivity was $\kappa = 2.0\times10^{-7}\unit{m^2\,s^{-1}}$ for dry sand.
+The specific heat was again taken as $c_s = 800 \pm 100\unit{J\,kg^{-1}\,K^{-1}}$~\cite{dixon2023}, which
+gives $C_v = (1.13 \pm 0.15)\times10^{6}\unit{J\,m^{-3}\,K^{-1}}$.
+The lamp stayed on for longer than in the soil run, so we stretched the warm-up part of
+the bulb temperature record to 34~min instead of 20~min.
+The spike windows found for soil do not apply to sand, so no samples were replaced in the
+sand run.
+The heat flux plate was not used for sand either, so $G$ was modeled in the same way.
+
+Four brief spikes of order $\pm8000\wm$ appeared in $H$ and
+$LE$ for the soil at about 12.5, 19, 27 and 32~min (Fig.~\ref{fig:spikes}).
+During those moments $\beta$ was close to $-1$, so $1+\beta$ in Eq.~(\ref{eq:LE_H}) was
+close to zero. We replaced each spiking sample (19 samples in total, in five short windows
+of 0.02--0.09~min) with the last sample before the spike.
+
+We carried every input through the equations with the
+uncertainties package, which applies the standard linear propagation formula
+\begin{equation}
+\sigma_f^2 = \sum_i \left(\frac{\partial f}{\partial x_i}\right)^2 \sigma_{x_i}^2, \label{eq:prop}
+\end{equation}
+for independent inputs $x_i$ with standard deviations $\sigma_{x_i}$.
+This was done at selected times. For the lamp-on averages we averaged each input over the
+lamp-on window, gave it the uncertainty of a single reading from Table~\ref{tab:inputs},
+and applied the same propagation once.
+The calibration constants, $\gamma$ and $\kappa$ were treated as exact in this
+calculation, and the 3\,\% pyranometer calibration uncertainty is added separately in
+Sec.~\ref{sec:results}.
+
+\begin{table}[H]
+\centering
+\caption{Input uncertainties (one standard deviation). }
+\label{tab:inputs}
+\begin{tabular}{lll}
+\toprule
+Quantity & Value & Uncertainty \\
+\midrule
+Air temperatures $T_1$, $T_2$, surface $T_s$ & measured & 0.1\unit{\,^\circ C} \\
+Sensor 2 temperature offset & $+0.37\unit{\,^\circ C}$ & 0.37\unit{\,^\circ C} \\
+Relative humidity $RH_1$, $RH_2$ & measured & 1\,\% \\
+Sensor 2 humidity offset & 0.53\,\% & 0.53\,\% \\
+Upward-facing pyranometer voltage & measured & $5.3\times10^{-5}$~V \\
+Downward-facing pyranometer voltage & measured & 0.001~V \\
+Lamp height & 0.621~m & 0.005~m \\
+Lamp emissivity $\varepsilon_l$ & 0.84 & 0.05 \\
+Surface emissivity $\varepsilon_s$ & 0.865 & 0.030 \\
+Bulb temperature $T_l$ & measured & $2\unit{\,^\circ C}$ \\
+Soil mass & 1.110~kg & 0.020~kg \\
+Volume of soil & $1.89\times10^{-3}$~m$^3$ & 5\,\% \\
+Specific heat $c_s$ & $800\unit{J\,kg^{-1}\,K^{-1}}$ & $100\unit{J\,kg^{-1}\,K^{-1}}$ \\
+Layer depth $d$ & 15~mm & 2~mm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results}\label{sec:results}
 
 \subsection{Data}
 
+Figures~\ref{fig:rad}--\ref{fig:modelinputs} show the recorded signals.
+We turned the lamp on at 1.74~min (Fig.~\ref{fig:rad}); during the lamp-on period the
+upward-facing pyranometer read about $43$~mV, corresponding to an incoming shortwave
+irradiance of $1.27\times10^{3}\wm$ at 10~min, while the downward-facing sensor reported a
+reflected irradiance of $19 \pm 5\wm$ (an albedo of about 0.015).
+The surface temperature rose from $21.6\unit{\,^\circ C}$ at the start to a maximum of
+$29.2\unit{\,^\circ C}$ at 23.1~min (Fig.~\ref{fig:temps}), and the air at the sensors
+warmed with it, to over $32\unit{\,^\circ C}$ for sensor 1 (Fig.~\ref{fig:temps}), while
+the relative humidity at both sensors fell from about 19\,\% to about 14--17\,\%
+(Fig.~\ref{fig:rh}). During the lamp-on window (2--20 min) sensor 1 was on average $\Delta
+T = 2.3$~K warmer than sensor 2, but the average vapor-pressure difference was only
+$\Delta e = 0.002$~kPa. The modeled temperature of the layer bottom and the lamp bulb
+temperature used in the longwave term are shown in Fig.~\ref{fig:modelinputs}.
+Figure~\ref{fig:modelinputs} also shows the discarded heat flux plate voltage.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/In_SW_voltage.png}
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/Out_SW_voltage.png}
+\end{minipage}
+\caption{Pyranometer voltages (V) over time (s). The downward pyranometer fluctuates between -0.003 and -0.004 and the resulting plot with two layers is due to it's resolution}
+\label{fig:rad}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.32\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/T_s1.png}
+\end{minipage}\hfill
+\begin{minipage}{0.32\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/T_a1.png}
+\end{minipage}\hfill
+\begin{minipage}{0.32\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/T_a2.png}
+\end{minipage}
+\caption{soil surface ($T_s$). The staircase shape reflects the 0.1\unit{\,^\circ C} resolution of the sensors.}
+\label{fig:temps}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/RH_1.png}
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/RH_2.png}
+\end{minipage}
+\caption{Relative humidity (\%) against run time (s) for air sensor 1 (left) and sensor 2 (right). The humidity falls as the air warms, and the 1\,\% steps are visible as horizontal bands.}
+\label{fig:rh}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.32\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/bulb_temperature_aligned.png}
+\end{minipage}\hfill
+\begin{minipage}{0.32\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/modeled_plate_temperature.png}
+\end{minipage}\hfill
+\begin{minipage}{0.32\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/Plate_voltage.png}
+\end{minipage}
+\caption{Left: lamp bulb temperature from the separate recording. Center: measured surface temperature and the modeled temperature at the storage layer. Right: the heat flux plate voltage (V), which stayed at $-2$~mV and was discarded.}
+\label{fig:modelinputs}
+\label{fig:bulb}
+\label{fig:plate}
+\end{figure}
+
 \subsection{Analysis}
+
+\subsubsection*{Representative calculation}
+Table~\ref{tab:worked} follows every step of the calculation at $t = 10.0$~min, with
+one-standard-deviation uncertainties from Eq.~(\ref{eq:prop}).
+At this moment $T_1 = 29.20 \pm 0.10\unit{\,^\circ C}$ and $T_2 = 26.7 \pm
+0.4\unit{\,^\circ C}$, so $\Delta T = 2.5 \pm 0.4\unit{K}$.
+Equation~(\ref{eq:vp}) gives $e_1 = 0.65 \pm 0.04$~kPa from $RH_1 = 16.0 \pm 1.0$\,\% and
+$e_2 = 0.67 \pm 0.04$~kPa from $RH_2 = 19.0 \pm 1.1$\,\%, so $\Delta e = -0.02 \pm
+0.06$~kPa. Then
+\begin{equation*}
+\beta = \frac{0.066\unit{kPa\,K^{-1}} \times 2.5\unit{K}}{-0.02\unit{kPa}} = -10 \pm 33,
+\end{equation*}
+where the uncertainty comes from Eq.~(\ref{eq:prop}) applied to Eq.~(\ref{eq:beta_grad}),
+\begin{equation*}
+\sigma_\beta^2 = \left(\frac{\beta}{\Delta T}\right)^2\sigma_{\Delta T}^2 + \left(\frac{\beta}{\Delta e}\right)^2\sigma_{\Delta e}^2.
+\end{equation*}
+With $R_{net} = 1282 \pm 5\wm$ and $G = 38 \pm 18\wm$, Eq.~(\ref{eq:LE_H}) gives $LE =
+(1244\unit{W\,m^{-2}})/(1 + (-10)) = (-1 \pm 6)\times10^{2}\wm$ and $H = \beta\,LE = (1.4
+\pm 0.6)\times10^{3}\wm$. The uncertainty of $\beta$ is more than three times its value,
+because $\Delta e$ is about as small as its own uncertainty.
+
+\begin{table}[H]
+\centering
+\caption{Worked calculation at $t = 10.0$~min. All uncertainties are one standard deviation.}
+\label{tab:worked}
+\begin{tabular}{lll}
+\toprule
+Quantity & Value & Unit \\
+\midrule
+$\Delta T = T_1 - T_2$ & $2.5 \pm 0.4$ & K \\
+$e_1$, $e_2$ & $0.65 \pm 0.04$, $0.67 \pm 0.04$ & kPa \\
+$\Delta e = e_1 - e_2$ & $-0.02 \pm 0.06$ & kPa \\
+Bowen ratio $\beta$ & $-10 \pm 33$ & -- \\
+Net radiation $R_{net}$ & $1282 \pm 5$ & $\wm$ \\
+Heat capacity $C_v$ & $(4.7 \pm 0.6)\times10^{5}$ & J\,m$^{-3}$\,K$^{-1}$ \\
+Ground heat flux $G$ & $38 \pm 18$ & $\wm$ \\
+$LE = (R_{net} - G)/(1+\beta)$ & $(-1 \pm 6)\times10^{2}$ & $\wm$ \\
+$H = \beta\, LE$ & $(1.4 \pm 0.6)\times10^{3}$ & $\wm$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{Fluxes through the run}
+Table~\ref{tab:times} lists the fluxes at five times.
+Figure~\ref{fig:budget} shows the full time series after spike removal and
+Fig.~\ref{fig:spikes} shows the same series before it.
+Figure~\ref{fig:gflux} shows $G$ alone. The ground heat flux rose after the lamp was
+switched on to a maximum of roughly $35\wm$ if smoothed, but had spikes reaching $55\wm$. It then slowly declined as the soil warmed.
+It fell sharply when the lamp went off near 24~min and was negative, reaching about
+$-35\wm$ near 32~min, while the soil gave heat back.
+There is a spikey pattern every 20~s, with an amplitude of about $\pm 15\wm$. We
+attribute this to the 0.1\unit{\,^\circ C} steps of the surface thermometer. It averages out in the lamp-on mean but is part of why $G$ is
+uncertain. $G$ is only about 2--3\,\% of $R_{net}$ during the lamp-on period.
+Both $H$ and $LE$ fluctuate by hundreds of $\wm$ from one second to the next during the
+lamp-on period.
+
+\begin{table}[H]
+\centering
+\caption{Fluxes ($\wm$) at selected times with one-standard-deviation uncertainties. $\beta$ is dimensionless.}
+\label{tab:times}
+\begin{tabular}{rrrrrr}
+\toprule
+$t$ (min) & $R_{net}$ & $G$ & $\beta$ & $H$ & $LE$ \\
+\midrule
+1.0 (lamp off) & $-38 \pm 5$ & $-2 \pm 17$ & $1.9 \pm 8.6$ & $-24 \pm 38$ & $-12 \pm 36$ \\
+5.0 & $1284 \pm 5$ & $28 \pm 17$ & $1.8 \pm 1.4$ & $810 \pm 220$ & $450 \pm 220$ \\
+10.0 & $1282 \pm 5$ & $38 \pm 18$ & $-10 \pm 33$ & $1390 \pm 560$ & $-140 \pm 560$ \\
+15.0 & $1274 \pm 5$ & $29 \pm 17$ & $-7 \pm 17$ & $1470 \pm 670$ & $-230 \pm 670$ \\
+17.5 & $1303 \pm 5$ & $26 \pm 17$ & $-6 \pm 14$ & $1530 \pm 690$ & $-250 \pm 690$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/energy_budget_time_series_pre_crop.png}
+\caption{Surface energy budget terms against run time before we removed the large spikes. The four large spikes reaching about $\pm8000\wm$ occur near 12.5, 19, 27 and 32~min, where $\beta \approx -1$.}
+\label{fig:spikes}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/energy_budget_time_series.png}
+\caption{Surface energy budget terms against run time after the anomaly spikes were removed. The lamp is on from 1.7 to 23.2~min. Net radiation $R_{net}$ (blue) is steady near $1.3\times10^{3}\wm$ during that time; $H$ (orange) and $LE$ (green) scatter widely around it and $G$ (red) remains small.}
+\label{fig:budget}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{figures/gflux_time_series.png}
+\caption{Ground heat flux $G$ (W\,m$^{-2}$) against run time. See the earlier paragraph for discussion about the spikes.}
+\label{fig:gflux}
+\end{figure}
+
+
+Table~\ref{tab:avg} gives the averages over the lamp-on window of 2--20~min, with
+uncertainties from the propagation described in Sec.~\ref{sec:methods}.
+Our principal results are
+\begin{align*}
+H  &= 1290 \pm 450 \wm, & LE &= -40 \pm 450 \wm,
+\end{align*}
+where we give these uncertainties to two significant figures.
+The net radiation was $R_{net} = 1284 \pm 5\wm$ from the data scatter and $\pm 39\wm$ from
+the 3\,\% calibration uncertainty of the upward-facing pyranometer~\cite{apogee_cert}, so we
+quote $R_{net} = 1284 \pm 39\wm$. The calibration term scales $H$ and $LE$ by the same
+3\,\% ($\pm 39\wm$ for $H$) and adds negligibly to their uncertainty in quadrature
+($\sqrt{445^2 + 39^2} = 447\wm$). The available energy was $A = R_{net} - G = 1255\wm$, so
+$H/A = 1.03 \pm 0.35$ and $LE/A = -0.03 \pm 0.35$.
+
+\begin{table}[H]
+\centering
+\caption{Averages while heating up (2--20 min). The uncertainty is the linear propagation of Eq.~(\ref{eq:prop}) applied to the window-averaged inputs.}
+\label{tab:avg}
+\begin{tabular}{lrr}
+\toprule
+Flux ($\wm$) & Average & $\pm 1\sigma$ \\
+\midrule
+$R_{net}$ & 1284 & 5 \\
+$G$ & 29 & 6 \\
+$H$ & 1290 & 450 \\
+$LE$ & $-40$ & 450 \\
+\end{tabular}
+\end{table}
+
+
+\subsubsection*{Removing spikes and outliers}
+We applied Eq.~(\ref{eq:ohmura}) to every sample, with $E(T) = 0.1$~K and $E(e)$ the vapor
+pressure corresponding to 1\,\% relative humidity at the measured temperature, so that the
+typical half-width of the rejection window, $2[\gamma E(T) + E(e)]$, was $0.096$~kPa.
+The result is summarized in Table~\ref{tab:ohmura}.
+All 19 samples in the five spike windows lie inside the rejection region, with $-1.7 <
+\beta < -0.99$. Over the lamp-on window 7\,\% of the samples were rejected.
+Over the whole 40~min run 45\,\% of samples are rejected, mostly during the cool-down when
+the gradients are small.
+
+\begin{table}[H]
+\centering
+\caption{Result of applying Ohmura's criterion, Eq.~(\ref{eq:ohmura}), to the soil run.}
+\label{tab:ohmura}
+\begin{tabular}{lrr}
+\toprule
+Set of samples & Samples & Rejected \\
+\midrule
+Spike windows (12.5, 19, 27, 32 min) & 19 & 19 (100\,\%) \\
+Lamp-on window (2--20 min) & 1081 & 80 (7\,\%) \\
+Whole run (0--40 min) & 2401 & 1084 (45\,\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{Which input dominates the uncertainty in $LE$}
+We separated the contributions to the variance of $LE$ at 5, 10 and 15~min using the error
+components of the propagation. At all three times the two relative humidity readings
+accounted for $46$--$51\,\%$ and $44$--$49\,\%$ of the variance respectively (together
+94--99\,\%), the temperature of sensor 2 for $0$--$9\,\%$, and every other input,
+including $R_{net}$, $G$, the emissivities and the bulb temperature, for less than $1\,\%$
+in total.
+
+
+\subsection{Sand run}\label{sec:sand}
+
+The sand run used the same equations, inputs and uncertainties as the soil run (Sec.~\ref{sec:methods}).
+Figure~\ref{fig:sanddata} shows the raw upward-facing pyranometer voltage and the surface
+temperature.
+The lamp was on from 1.08 to 34.08~min. During that time the upward-facing pyranometer read
+about 45~mV, which is an incoming shortwave irradiance of $1.32\times10^{3}\wm$ on average,
+while the downward-facing sensor reported a reflected irradiance of about $15\wm$ (an albedo
+of about 0.012).
+The surface temperature rose from $22.8\unit{\,^\circ C}$ to a maximum of
+$33.3\unit{\,^\circ C}$ at 33.9~min, and the air at sensor 1 reached $33.8\unit{\,^\circ C}$.
+The relative humidity at sensor 1 fell from 19\,\% to about 14\,\%.
+During the lamp-on window (2--33~min) sensor 1 was on average $\Delta T = 2.5$~K warmer than
+sensor 2 and the average vapor-pressure difference was $\Delta e = 0.028$~kPa.
+This difference is more than ten times larger than for soil, but it is still smaller than the
+uncertainty of $\Delta e$ from a single pair of readings (about 0.06~kPa).
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/sand_In_SW_voltage.png}
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/sand_T_s1.png}
+\end{minipage}
+\caption{Pyranometer voltage (upward)(V) and surface temperature (\unit{^\circ C}) over time (s).}
+\label{fig:sanddata}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/sand_energy_budget_time_series.png}
+\caption{Surface energy budget terms for the sand run over time. Net radiation $R_{net}$ (blue) is steady near $1.3\times10^{3}\wm$ during that time, $H$ (orange) and $LE$ (green) scatter widely and $G$ (red) is small.}
+\label{fig:sandbudget}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{figures/sand_gflux_time_series.png}
+\caption{Ground heat flux $G$ (W\,m$^{-2}$)over time but for sand}
+\label{fig:sandg}
+\end{figure}
+
+Table~\ref{tab:sandavg} gives the averages over the lamp-on window of 2--33~min, with
+uncertainties from the same propagation as for soil.
+Our principal results for sand are
+\begin{align*}
+H  &= 1080 \pm 350 \wm, & LE &= 180 \pm 350 \wm.
+\end{align*}
+The net radiation was $R_{net} = 1325 \pm 5\wm$ from the data scatter and $\pm 40\wm$ from
+the 3\,\% calibration uncertainty of the upward-facing pyranometer, so we quote
+$R_{net} = 1325 \pm 40\wm$.
+The ground heat flux was $G = 58 \pm 12\wm$.
+The available energy was $A = R_{net} - G = 1267\wm$, so $H/A = 0.86 \pm 0.28$ and
+$LE/A = 0.14 \pm 0.28$.
+
+\begin{table}[H]
+\centering
+\caption{Lamp-on averages for the sand run (2--33 min). Fluxes are the average of the spike-cleaned analysis, and the uncertainty is the linear propagation of Eq.~(\ref{eq:prop}) applied to the window-averaged inputs. The $R_{net}$ uncertainty here excludes the 3\,\% pyranometer calibration uncertainty.}
+\label{tab:sandavg}
+\begin{tabular}{lrr}
+\toprule
+Flux ($\wm$) & Average & $\pm 1\sigma$ \\
+\midrule
+$R_{net}$ & 1325 & 5 \\
+$G$ & 58 & 12 \\
+$H$ & 1084 & 350 \\
+$LE$ & 183 & 350 \\
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Fluxes ($\wm$) at selected times in the sand run with one-standard-deviation uncertainties. $\beta$ is dimensionless.}
+\label{tab:sandtimes}
+\begin{tabular}{rrrrrr}
+\toprule
+$t$ (min) & $R_{net}$ & $G$ & $\beta$ & $H$ & $LE$ \\
+\midrule
+0.5 (lamp off) & $-36 \pm 5$ & $0 \pm 33$ & $1.9 \pm 6.3$ & $-23 \pm 34$ & $-12 \pm 29$ \\
+5.0 & $1338 \pm 5$ & $74 \pm 37$ & $1.9 \pm 1.3$ & $820 \pm 210$ & $440 \pm 210$ \\
+10.0 & $1398 \pm 5$ & $76 \pm 37$ & $7 \pm 16$ & $1160 \pm 320$ & $160 \pm 320$ \\
+20.0 & $1377 \pm 5$ & $53 \pm 35$ & $18 \pm 120$ & $1260 \pm 440$ & $70 \pm 440$ \\
+30.0 & $1340 \pm 5$ & $43 \pm 35$ & $3.6 \pm 5.6$ & $1020 \pm 340$ & $280 \pm 340$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The sand data have the same weakness as the soil data. At single moments the uncertainty of
+$\beta$ is as large as $\beta$ itself (Table~\ref{tab:sandtimes}), so the individual values
+of $H$ and $LE$ are poorly known and only the lamp-on averages are meaningful.
+The 0.1~K steps of the surface thermometer make $G$ jump from sample to sample
+(Fig.~\ref{fig:sandg}), and the averaged $G$ depends on the assumed diffusivity and specific
+heat, which were not measured.
+We did not apply Ohmura's rejection test to the sand run due to time limitations.
+
 
 \section{Discussion}
 
+\subsection{Meaning of the results and comparison with expectations}
+The Bowen ratio partition tells us that, within our uncertainty, the lamp-heated soil put
+nearly all of its available energy into warming the air: $H/A = 1.03 \pm 0.35$.
+That is what is expected for dry soil, because as a soil dries its evaporation and latent
+heat flux decrease and its Bowen ratio increases~\cite{arya_ch2}.
+For a completely dry sample the expected value is $LE = 0$, and our result $LE = -40 \pm
+450\wm$ differs from zero by
+\begin{equation*}
+t = \frac{|{-40} - 0|}{450} = 0.09,
+\end{equation*}
+well below the value of 2 usually taken as the limit of agreement.
+The $H$ result differs from $A$ by 3\,\% ($t = 0.08$), but this is not an independent test
+because $H$ was calculated from $A$. The agreement is weak, since an uncertainty
+of $\pm 450\wm$ is 36\,\% of the available energy, so our data would also agree with any
+latent heat flux up to about $\pm 900\wm$ at the 2$\sigma$ level, and therefore cannot
+confirm that the soil was dry or distinguish between a dry and a moderately moist surface.
+The value of zero for LE is an assumption because the soil moisture was not measured.
+
+
+The estimates of $LE$ are negative on average, which would mean condensation of water onto
+a warm, dry surface. This is physically implausible, and could be due to error from the weather sensors as well
+as the proximity of the sensors to the heat lamp.
+
+\subsection{Soil compared with sand}
+The two runs gave similar partitions. For soil $H/A = 1.03 \pm 0.35$ and for sand
+$H/A = 0.86 \pm 0.28$, and for $LE$ the soil value was $-40 \pm 450\wm$ while the sand
+value was $180 \pm 350\wm$.
+The difference in $H/A$ is $0.17$ with an uncertainty of about $0.45$, so it is not
+significant. The sand $LE$ differs from zero by $t = 180/350 = 0.5$, which is still below
+the value of 2 usually taken as the limit of agreement, so the data are consistent with dry
+sand and again cannot show that $LE$ is small.
+Sand does show a larger ground heat flux ($58 \pm 12\wm$ against $29 \pm 6\wm$), which
+is expected because its volumetric heat capacity is about 2.4 times larger.
+The sand averages cover a longer window (31~min against 18~min), and the sand run has a
+larger vapor-pressure difference, so its uncertainty on $LE$ is about 80\,\% of that for soil.
+Both runs share the same limits, namely the assumed diffusivities and specific heats, the
+discarded heat flux plate and the humidity resolution.
+The sand result is also affected by the fitted bulb temperature, which came from a recording
+of a different lamp run and was only stretched to fit.
+
+\subsection{Comparison with the literature}
+Ohmura's criterion (Eq.~\ref{eq:ohmura}) gives an objective justification of the spike
+removal. Every one of the 19 samples we replaced falls in the rejection region
+(Table~\ref{tab:ohmura}), which is the condition under which he finds that the numerical
+value of $LE$ loses its numerical meaning~\cite{ohmura1982}. Our spikes of about
+$\pm8000\wm$ are similar in size to his $LE = -9550\wm$ and $H = 9600\wm$.
+The lamp-on averages $H = 1290 \pm 450\wm$ and $LE = -40 \pm 450\wm$ include the
+samples during the heating run that also failed the criterion, but their effect on the averages is not captured separately by the propagated uncertainty.
+Irmak et al.~\cite{irmak2014} give the second published limitation of the method, which is the
+assumption $K_H = K_V$.
+
 \subsection{Error}\label{error}
+
+\paragraph{Uncertainty} The dominant uncertainty is the resolution of the
+humidity sensors. The two relative humidity readings account for 94--99\,\% of the
+variance of $LE$ (Sec.~\ref{sec:results}).
+The reason is that $\Delta e = e_1 - e_2$ is the small difference of two nearly equal
+numbers, on average $\Delta e = 0.002$~kPa, while a single 1\,\% step of relative humidity
+at the measured temperatures corresponds to about $0.04$~kPa.
+Every other contribution is much smaller, as $R_{net}$ has an uncertainty of only about 3\,\%
+and $G$ is only 2--3\,\% of $R_{net}$, so errors in the radiation terms and in the soil
+model (specific heat, depth, diffusivity) change the answer much less than the humidity
+resolution. An improvement in the longwave emissivities, or in the soil properties, would
+therefore not improve the result noticeably. 
+Also, ff $K_H/K_V = \alpha \neq 1$, Eq.~(\ref{eq:beta_grad})
+gives $\beta$ a factor $\alpha$ too large or too small~\cite{irmak2014}.
+This effect is small away from $\beta = -1$ and grows without limit close to it.
+The reflected shortwave of $19\wm$ implies an albedo of about 0.015, which also seems low for the sand.
+The partition $H/A$ does not depend on the pyranometers, so only the absolute values of $H$ and $LE$ would be affected.
+
+The ground heat flux $G$ is not measured.
+It depends on assumed values for the specific heat, depth, diffusivity and dryness of the
+soil. We propagated these (Table~\ref{tab:inputs}) and found $G = 29 \pm 6\wm$, but the
+model error is not captured. Because $G$ is only 2\,\% of $R_{net}$, it hardly affects $H$
+and $LE$.
+
+\subsection{Suggested improvements and future work}
+Because the humidity resolution dominates, the improvements that matter are those that
+raise $|\Delta e|$ relative to its resolution.
+The most direct one is to use hygrometers with a resolution of 0.1\,\% RH or better, or to
+average over many readings with sensors that have been calibrated against each other, so
+that the baseline offset (here 0.53\,\%~RH) is subtracted and its uncertainty
+reduced.
+A moist sample would also help, because $\Delta e$ would be larger.
+Ohmura's rejection test (Eq.~\ref{eq:ohmura}) should be applied to all data before
+averaging, or the result should be compared with an independent estimate of $LE$ such as
+the rate of mass loss of a moist sample.
+Finally, the bulb temperature should be recorded during the run itself, and the
+pyranometers should be checked against the lamp's known power.
+
 
 \section{Conclusion}
 
-\nocite{*}
+We estimated the sensible and latent heat fluxes over a lamp-heated dry soil surface with
+the Bowen ratio method. Over the 2--20~min lamp-on window the net radiation was $1284 \pm
+39\wm$ and the ground heat flux $29 \pm 6\wm$, and the partition gave $H = 1290 \pm
+450\wm$ and $LE = -40 \pm 450\wm$. The latent heat flux agrees with the value of zero
+expected for dry soil ($t = 0.09$), and nearly all of the available energy went into
+sensible heat, but the uncertainty of $\pm 450\wm$, 36\,\% of the available energy, means
+that the method cannot resolve a small latent heat flux with this instrumentation.
+The limit is the one-percent resolution of the humidity sensors, which contributes
+94--99\,\% of the variance, because the vapor-pressure difference between the two sensors
+($0.002$~kPa on average) is much smaller than that resolution.
+All 19 samples that produced the large spikes satisfy Ohmura's rejection criterion, which
+supports their removal. The experiment shows that the Bowen ratio method works best when
+the vapor-pressure gradient is well above the resolution of the humidity sensors, and that
+a still-air laboratory dry soil does not satisfy this condition.
+A second run over dry sand gave the same picture. Over its 2--33~min lamp-on window
+$R_{net} = 1325 \pm 40\wm$, $G = 58 \pm 12\wm$, $H = 1080 \pm 350\wm$ and
+$LE = 180 \pm 350\wm$, which is consistent with zero latent heat ($t = 0.5$) and again sends
+most of the available energy ($0.86 \pm 0.28$) into sensible heat.
+
 \printbibliography
 
 \end{document}
