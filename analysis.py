@@ -113,6 +113,31 @@ def sensible_latent_flux(bowen,net_radiation,G):
         H=bowen*LE
     return H, LE
 
+# Times (in minutes of run time) of the four spikes in H and LE. Each pair is
+# (start, end) and covers only the spiking samples. The spikes happen where the
+# Bowen ratio is close to -1, so dividing by (1 + bowen) blows the flux up.
+SPIKE_WINDOWS_MIN = [
+    (12.43, 12.52),  # spike near 12.5 min
+    (18.86, 18.92),  # spike near 19 min
+    (26.91, 26.96),  # first sample group of the spike near 27 min
+    (26.99, 27.01),  # second sample group of the spike near 27 min
+    (32.12, 32.21),  # spike near 32 min
+]
+
+def remove_spikes(values, times_seconds):
+    """Replace each spike sample with the value just before the spike."""
+    cleaned = values.copy()
+    times_minutes = times_seconds / 60
+    for start, end in SPIKE_WINDOWS_MIN:
+        in_spike = (times_minutes >= start) & (times_minutes <= end)
+        spike_indices = np.where(in_spike)[0]
+        if len(spike_indices) == 0 or spike_indices[0] == 0:
+            continue
+        # The neighbor is the last sample before the spike begins.
+        neighbor_value = cleaned[spike_indices[0] - 1]
+        cleaned[in_spike] = neighbor_value
+    return cleaned
+
 def surface_budget(net_radiation,H,LE,G):
     flux_sum = H + LE + G
     residual = net_radiation - flux_sum
@@ -162,4 +187,89 @@ for filename, plotdir, mass, depth in runs:
         raise ValueError(f'{model_filename} is out of sync; run diffusion.py first')
 
    
+    fig, ax = plt.subplots()
+    ax.plot(Times, T_s1, label='Measured surface')
+    ax.plot(Times, T_plate, label='Modeled plate depth')
+    ax.set_xlabel('Time (s)')
+    ax.set_ylabel('Temperature (°C)')
+    ax.set_title('Surface and modeled plate temperature')
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(f'{plotdir}/modeled_plate_temperature.png', dpi=300)
+    plt.close(fig)
+
+    def at_model_times(values, source_times):
+        valid = np.isfinite(source_times) & np.isfinite(values)
+        if np.sum(valid) < 2:
+            return np.full(len(Times), np.nan)
+        return np.interp(Times, source_times[valid], values[valid],
+                         left=np.nan, right=np.nan)
+
+    data_times = raw['Time_s']
+    T_a1 = at_model_times(raw['Temperature_Ch_BP3_C'], data_times)
+    T_a2 = at_model_times(raw['Temperature_Ch_BP4_C'], data_times)
+    RH_1 = at_model_times(raw['Relative_Humidity_Ch_BP3_'], data_times)
+    RH_2 = at_model_times(raw['Relative_Humidity_Ch_BP4_'], data_times)
+
+    In_SW_volts = at_model_times(raw['Voltage_Ch_BD_V'], data_times)
+    Out_SW_volts = at_model_times(raw['Voltage_Ch_BC_V'], data_times)
+    In_SW = In_SW_volts * 1000 * 29.54 # W/m^2, positive incoming
+    Out_SW = -Out_SW_volts * 1000 / 0.2 # W/m^2
+
+    bulb_times, bulb_temperature = np.genfromtxt(
+        'data/cleanbulbtemp.csv', delimiter=',', skip_header=1,
+        usecols=(0, 2), unpack=True,
+    )
+    T_glass = bulb_temperature_for_run(Times, bulb_times, bulb_temperature)
+
+    fig, ax = plt.subplots()
+    ax.plot(Times / 60, T_glass, label='Bulb fitted to run')
+    ax.axvline(20, color='gray', linestyle='--', label='Lamp off')
+    ax.set_xlabel('Run time (min)')
+    ax.set_ylabel('Bulb temperature (°C)')
+    ax.set_title('Bulb temperature aligned with run')
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(f'{plotdir}/bulb_temperature_aligned.png', dpi=300)
+    plt.close(fig)
+
+    net_radiation = Rnet(T_glass,T_a1,T_s1,In_SW,Out_SW)
+    G, Cv = ground_flux(mass,depth,T_layer_mean,Times)
+    bowen = bowen_ratio(T_a1,T_a2,RH_1,RH_2)
+    H,LE = sensible_latent_flux(bowen,net_radiation,G)
+    # Remove the spikes from H and LE before the budget sum and the plots.
+    H = remove_spikes(H, Times)
+    LE = remove_spikes(LE, Times)
+    flux_sum,residual = surface_budget(net_radiation,H,LE,G)
+
     
+    fig, ax = plt.subplots(figsize=(10, 6))
+    budget_terms = {
+        'Net radiation (Rnet)': net_radiation,
+        'Sensible heat (H)': H,
+        'Latent heat (LE)': LE,
+        'Ground heat (G)': G,
+    }
+    for term_name, values in budget_terms.items():
+        ax.plot(Times / 60, np.where(np.isfinite(values), values, np.nan),
+                label=term_name)
+    ax.axhline(0, color='gray', linewidth=0.8)
+    ax.set_xlabel('Run time (min)')
+    ax.set_ylabel('Energy flux (W/m²)')
+    ax.set_title('Surface energy budget over time')
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(f'{plotdir}/energy_budget_time_series.png', dpi=300)
+    plt.close(fig)
+
+    valid = np.isfinite(flux_sum) & np.isfinite(net_radiation)
+    print(filename)
+    print(f'Dry volumetric heat capacity: {Cv:.0f} J/(m^3 K)')
+    if np.any(valid):
+        print(f'Mean Rnet: {np.mean(net_radiation[valid]):.2f} W/m^2')
+        print(f'Mean H: {np.mean(H[valid]):.2f} W/m^2')
+        print(f'Mean LE: {np.mean(LE[valid]):.2f} W/m^2')
+        print(f'Mean G: {np.mean(G[valid]):.2f} W/m^2')
+        print(f'Mean H + LE + G: {np.mean(flux_sum[valid]):.2f} W/m^2')
+        print(f'Mean residual: {np.mean(residual[valid]):.2e} W/m^2')
+
